@@ -1,0 +1,38 @@
+import "std/io";
+import "std/sort";
+import "aoc";
+
+struct Range: Ord { lo: u64; hi: u64; }
+
+pure fn Range.eq(self, o: Range) bool { return self.lo == o.lo && self.hi == o.hi; }
+
+pure fn Range.cmp(self, o: Range) Ordering {
+    if (self.lo != o.lo) { return if (self.lo < o.lo) .Less else .Greater; }
+    if (self.hi != o.hi) { return if (self.hi < o.hi) .Less else .Greater; }
+    return .Equal;
+}
+
+pub fn main() {
+    var ranges = List[Range].new();
+    aoc.input().trim().lines() do (line) {
+        let (a, b) = line.cut("-") ?? return;
+        ranges.push(Range{ lo = aoc.int(a) as u64, hi = aoc.int(b) as u64 });
+    };
+    sort.sort(mut ranges[..]);
+    let top: u64 = 4294967295;
+    var next: u64 = 0;          // lowest address not yet known to be blocked
+    var lowest: ?u64 = null;
+    var allowed: u64 = 0;
+    for (r in ranges) {
+        if (r.lo > next) {
+            if (lowest == null) { lowest = next; }
+            allowed += r.lo - next;
+        }
+        if (r.hi + 1 > next) { next = r.hi + 1; }
+    }
+    if (next <= top) {
+        if (lowest == null) { lowest = next; }
+        allowed += top - next + 1;
+    }
+    io.print("{}\n{}\n", lowest ?? 0, allowed);
+}

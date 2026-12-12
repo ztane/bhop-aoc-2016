@@ -1,0 +1,58 @@
+import "std/io";
+import "aoc";
+
+const W: usize = 50;
+const H: usize = 6;
+
+// The AoC capital letters, 4 columns x 6 rows, one bit per pixel (row-major).
+fn glyph(bits: u32) str {
+    return match (bits) {
+        0x699F99 => "A", 0xE9E99E => "B", 0x698896 => "C",
+        0xF8E88F => "E", 0xF8E888 => "F", 0x698B97 => "G", 0x99F999 => "H",
+        0x711116 => "J", 0x311196 => "J", 0x9ACAA9 => "K", 0x88888F => "L",
+        0x699996 => "O", 0xE99E88 => "P", 0xE99EA9 => "R", 0x78861E => "S",
+        0x999996 => "U", 0xF1248F => "Z",
+        _ => "?",
+    };
+}
+
+pub fn main() {
+    var px = [300]bool{};
+    aoc.input().trim().lines() do (line) {
+        let v = aoc.ints(line);
+        let a = v[0] as usize;
+        let b = v[1] as usize;
+        if (line.starts_with("rect")) {
+            for (y in 0..b) {
+                for (x in 0..a) { px[y * W + x] = true; }
+            }
+        } else if (line.starts_with("rotate row")) {
+            var row = [W]bool{};
+            for (x in 0..W) { row[(x + b) % W] = px[a * W + x]; }
+            for (x in 0..W) { px[a * W + x] = row[x]; }
+        } else {
+            var col = [H]bool{};
+            for (y in 0..H) { col[(y + b) % H] = px[y * W + a]; }
+            for (y in 0..H) { px[y * W + a] = col[y]; }
+        }
+    };
+    var lit: u32 = 0;
+    for (p in px) {
+        if (p) { lit += 1; }
+    }
+    var text = StringBuilder.new();
+    for (k in 0..(W / 5)) {
+        var bits: u32 = 0;
+        for (y in 0..H) {
+            for (x in 0..(4 as usize)) {
+                bits = bits << 1 | (if (px[y * W + k * 5 + x]) 1 else 0) as u32;
+            }
+        }
+        text.push(glyph(bits));
+    }
+    for (y in 0..H) {
+        for (x in 0..W) { io.eprint("{}", if (px[y * W + x]) "#" else "."); }
+        io.eprint("\n");
+    }
+    io.print("{}\n{}\n", lit, text.finish());
+}

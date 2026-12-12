@@ -1,0 +1,30 @@
+import "std/io";
+import "aoc";
+
+pub fn main() {
+    let text = aoc.input();
+    var x: i64 = 0;
+    var y: i64 = 0;
+    var dx: i64 = 0;
+    var dy: i64 = -1;
+    var seen = Set[i64].new();
+    _ = seen.insert(0);
+    var twice: ?i64 = null;
+    text.trim().split(", ") do (tok) {
+        let turn = tok.bytes()[0];
+        let n = aoc.int(tok.slice_bytes_from(1));
+        if (turn == b'R') {
+            let t = dx; dx = -dy; dy = t;
+        } else {
+            let t = dx; dx = dy; dy = -t;
+        }
+        for (_ in 0..n) {
+            x += dx;
+            y += dy;
+            if (twice == null && !seen.insert(x * 100000 + y)) {
+                twice = aoc.abs(x) + aoc.abs(y);
+            }
+        }
+    };
+    io.print("{}\n{}\n", aoc.abs(x) + aoc.abs(y), twice ?? -1);
+}

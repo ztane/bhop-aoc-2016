@@ -1,0 +1,21 @@
+import "std/io";
+import "aoc";
+import "bunny";
+
+pub fn main() {
+    let text = aoc.input();
+    var a: i64 = 1;
+    while (true) {
+        var prog = bunny.parse(text);
+        var regs = [4]i64{};
+        regs[0] = a;
+        let out = bunny.run(mut prog, mut regs, 64);
+        var clock = out.len() == 64;
+        for (i, v in out) {
+            if (v != (i % 2) as i64) { clock = false; }
+        }
+        if (clock) { break; }
+        a += 1;
+    }
+    io.print("{}\n", a);
+}

@@ -1,0 +1,124 @@
+// Assembunny: the toy assembly of days 12, 23 and 25.
+import "std/io";
+import "aoc";
+
+pub enum Op: u8 { Cpy; Inc; Dec; Jnz; Tgl; Out; }
+
+// An operand: register a..d (`reg`), or the constant `v`.
+pub struct Arg { reg: bool; v: i64; }
+
+pub struct Ins { op: Op; a: Arg; b: Arg; }
+
+fn arg(tok: str) Arg {
+    let c = tok.bytes()[0];
+    if (c >= b'a' && c <= b'd') {
+        return Arg{ reg = true, v = (c - b'a') as i64 };
+    }
+    return Arg{ reg = false, v = aoc.int(tok) };
+}
+
+pub fn parse(text: str) List[Ins] {
+    var prog = List[Ins].new();
+    text.trim().lines() do (line) {
+        let f = line.fields_list();
+        let op: Op = match (f[0]) {
+            "cpy" => .Cpy,
+            "inc" => .Inc,
+            "dec" => .Dec,
+            "jnz" => .Jnz,
+            "tgl" => .Tgl,
+            _ => .Out,
+        };
+        let a = arg(f[1]);
+        let b = if (f.len() > 2) arg(f[2]) else Arg{ reg = false, v = 0 };
+        prog.push(Ins{ op = op, a = a, b = b });
+    };
+    return move prog;
+}
+
+@inline
+fn val(regs: [4]i64, x: Arg) i64 {
+    return if (x.reg) regs[x.v as usize] else x.v;
+}
+
+fn is_reg_op(p: []Ins, i: usize, op: Op) bool {
+    return p[i].op == op && p[i].a.reg;
+}
+
+// Runs `prog` until it ends, or until it has written `limit` values with
+// `out` (when `limit` > 0). Recognizes the add and multiply loops.
+pub fn run(prog: mut List[Ins], regs: mut [4]i64, limit: usize) List[i64] {
+    var out = List[i64].new();
+    var pc: i64 = 0;
+    let n = prog.len() as i64;
+    while (pc >= 0 && pc < n) {
+        let i = pc as usize;
+        // cpy b c; inc a; dec c; jnz c -2; dec d; jnz d -5  =>  a += b * d
+        if (i + 6 <= prog.len() && prog[i].op == .Cpy && prog[i].b.reg
+            && is_reg_op(prog, i + 1, .Inc) && is_reg_op(prog, i + 2, .Dec)
+            && prog[i + 3].op == .Jnz && prog[i + 3].a.reg && !prog[i + 3].b.reg && prog[i + 3].b.v == -2
+            && is_reg_op(prog, i + 4, .Dec)
+            && prog[i + 5].op == .Jnz && prog[i + 5].a.reg && !prog[i + 5].b.reg && prog[i + 5].b.v == -5) {
+            let c = prog[i].b.v as usize;
+            let a = prog[i + 1].a.v as usize;
+            let d = prog[i + 4].a.v as usize;
+            if (prog[i + 2].a.v as usize == c && prog[i + 3].a.v as usize == c
+                && prog[i + 5].a.v as usize == d && a != c && a != d && c != d) {
+                regs[a] += val(regs, prog[i].a) * regs[d];
+                regs[c] = 0;
+                regs[d] = 0;
+                pc += 6;
+                continue;
+            }
+        }
+        // inc a; dec c; jnz c -2  =>  a += c
+        if (i + 3 <= prog.len() && is_reg_op(prog, i, .Inc) && is_reg_op(prog, i + 1, .Dec)
+            && prog[i + 2].op == .Jnz && prog[i + 2].a.reg && !prog[i + 2].b.reg && prog[i + 2].b.v == -2
+            && prog[i + 2].a.v == prog[i + 1].a.v && prog[i].a.v != prog[i + 1].a.v) {
+            let a = prog[i].a.v as usize;
+            let c = prog[i + 1].a.v as usize;
+            regs[a] += regs[c];
+            regs[c] = 0;
+            pc += 3;
+            continue;
+        }
+        let ins = prog[i];
+        match (ins.op) {
+            .Cpy => {
+                if (ins.b.reg) { regs[ins.b.v as usize] = val(regs, ins.a); }
+            },
+            .Inc => {
+                if (ins.a.reg) { regs[ins.a.v as usize] += 1; }
+            },
+            .Dec => {
+                if (ins.a.reg) { regs[ins.a.v as usize] -= 1; }
+            },
+            .Jnz => {
+                if (val(regs, ins.a) != 0) {
+                    pc += val(regs, ins.b);
+                    continue;
+                }
+            },
+            .Tgl => {
+                let t = pc + val(regs, ins.a);
+                if (t >= 0 && t < n) {
+                    let k = t as usize;
+                    prog[k].op = match (prog[k].op) {
+                        .Inc => .Dec,
+                        .Dec => .Inc,
+                        .Tgl => .Inc,
+                        .Out => .Inc,
+                        .Jnz => .Cpy,
+                        .Cpy => .Jnz,
+                    };
+                }
+            },
+            .Out => {
+                out.push(val(regs, ins.a));
+                if (limit > 0 && out.len() >= limit) { return move out; }
+            },
+        }
+        pc += 1;
+    }
+    return move out;
+}

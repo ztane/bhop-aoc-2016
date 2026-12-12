@@ -1,0 +1,15 @@
+import "std/io";
+import "aoc";
+import "bunny";
+
+pub fn main() {
+    let text = aoc.input();
+    var p1 = bunny.parse(text);
+    var r1 = [4]i64{};
+    _ = bunny.run(mut p1, mut r1, 0);
+    var p2 = bunny.parse(text);
+    var r2 = [4]i64{};
+    r2[2] = 1;
+    _ = bunny.run(mut p2, mut r2, 0);
+    io.print("{}\n{}\n", r1[0], r2[0]);
+}

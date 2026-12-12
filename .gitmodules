@@ -1,0 +1,3 @@
+[submodule "bhop"]
+	path = bhop
+	url = https://github.com/bhop-lang/bhop

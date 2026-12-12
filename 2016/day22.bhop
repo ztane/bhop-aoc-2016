@@ -1,0 +1,76 @@
+import "std/io";
+import "aoc";
+
+pub fn main() {
+    var xs = List[usize].new();
+    var ys = List[usize].new();
+    var size = List[i64].new();
+    var used = List[i64].new();
+    aoc.input().trim().lines() do (line) {
+        if (!line.starts_with("/dev")) { continue; }
+        let v = aoc.ints(line);
+        xs.push(v[0] as usize);
+        ys.push(v[1] as usize);
+        size.push(v[2]);
+        used.push(v[3]);
+    };
+    let n = xs.len();
+    var viable: u64 = 0;
+    for (a in 0..n) {
+        if (used[a] == 0) { continue; }
+        for (b in 0..n) {
+            if (a != b && used[a] <= size[b] - used[b]) { viable += 1; }
+        }
+    }
+
+    // Part 2: breadth-first search over (empty node, goal data) positions.
+    var w: usize = 0;
+    var h: usize = 0;
+    for (k in 0..n) {
+        if (xs[k] + 1 > w) { w = xs[k] + 1; }
+        if (ys[k] + 1 > h) { h = ys[k] + 1; }
+    }
+    var wall = aoc.filled[bool](w * h, false);
+    var empty: usize = 0;
+    for (k in 0..n) {
+        if (used[k] == 0) { empty = ys[k] * w + xs[k]; }
+    }
+    var empty_size: i64 = 0;
+    for (k in 0..n) {
+        if (ys[k] * w + xs[k] == empty) { empty_size = size[k]; }
+    }
+    for (k in 0..n) {
+        if (used[k] > empty_size) { wall[ys[k] * w + xs[k]] = true; }
+    }
+    let cells = w * h;
+    var dist = aoc.filled[i32](cells * cells, -1);
+    var queue = Deque[usize].new();
+    let start = empty * cells + (w - 1);
+    dist[start] = 0;
+    queue.push_back(start);
+    var steps: i32 = -1;
+    while (queue.len() > 0) {
+        let s = queue.pop_front() ?? break;
+        let e = s / cells;
+        let g = s % cells;
+        if (g == 0) { steps = dist[s]; break; }
+        let ex = (e % w) as i64;
+        let ey = (e / w) as i64;
+        let dxs = [_]{ 1, -1, 0, 0 };
+        let dys = [_]{ 0, 0, 1, -1 };
+        for (k in 0..(4 as usize)) {
+            let nx = ex + dxs[k];
+            let ny = ey + dys[k];
+            if (nx < 0 || ny < 0 || nx >= w as i64 || ny >= h as i64) { continue; }
+            let ne = ny as usize * w + nx as usize;
+            if (wall[ne]) { continue; }
+            let ng = if (ne == g) e else g;
+            let t = ne * cells + ng;
+            if (dist[t] < 0) {
+                dist[t] = dist[s] + 1;
+                queue.push_back(t);
+            }
+        }
+    }
+    io.print("{}\n{}\n", viable, steps);
+}

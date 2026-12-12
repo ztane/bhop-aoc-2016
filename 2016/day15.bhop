@@ -1,0 +1,27 @@
+import "std/io";
+import "aoc";
+
+// The first time t at which disc k (1-based) is at position 0 at time t + k, for all discs.
+fn first_time(sizes: []i64, starts: []i64) i64 {
+    var t: i64 = 0;
+    var step: i64 = 1;
+    for (k in 0..sizes.len()) {
+        while ((starts[k] + t + k as i64 + 1) % sizes[k] != 0) { t += step; }
+        step *= sizes[k];
+    }
+    return t;
+}
+
+pub fn main() {
+    var sizes = List[i64].new();
+    var starts = List[i64].new();
+    aoc.input().trim().lines() do (line) {
+        let v = aoc.ints(line);
+        sizes.push(v[1]);
+        starts.push(v[3]);
+    };
+    let p1 = first_time(sizes, starts);
+    sizes.push(11);
+    starts.push(0);
+    io.print("{}\n{}\n", p1, first_time(sizes, starts));
+}

@@ -1,0 +1,37 @@
+import "std/io";
+import "aoc";
+
+// Follows the moves on a keypad drawn as rows, ' ' marking no key.
+fn code(text: str, pad: []str, sx: i64, sy: i64) str {
+    var x = sx;
+    var y = sy;
+    var out = StringBuilder.new();
+    let h = pad.len() as i64;
+    text.trim().lines() do (line) {
+        for (c in line.chars()) {
+            var nx = x;
+            var ny = y;
+            match (c) {
+                'U' => { ny -= 1; },
+                'D' => { ny += 1; },
+                'L' => { nx -= 1; },
+                'R' => { nx += 1; },
+                _ => {},
+            }
+            if (ny >= 0 && ny < h && nx >= 0 && nx < pad[ny as usize].byte_len() as i64
+                && pad[ny as usize].bytes()[nx as usize] != b' ') {
+                x = nx;
+                y = ny;
+            }
+        }
+        out.push_byte_range(pad[y as usize], x as usize, x as usize + 1);
+    };
+    return out.finish();
+}
+
+pub fn main() {
+    let text = aoc.input();
+    let square = [_]{ "123", "456", "789" };
+    let diamond = [_]{ "  1  ", " 234 ", "56789", " ABC ", "  D  " };
+    io.print("{}\n{}\n", code(text, square, 1, 1), code(text, diamond, 0, 2));
+}

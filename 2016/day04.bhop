@@ -1,0 +1,43 @@
+import "std/io";
+import "aoc";
+
+pub fn main() {
+    var total: i64 = 0;
+    var north: i64 = -1;
+    aoc.input().trim().lines() do (line) {
+        let (head, tail) = line.cut("[") ?? return;
+        let dash = head.rfind_bytes("-") ?? return;
+        let name = head.prefix_bytes(dash);
+        let sector = aoc.int(head.slice_bytes_from(dash + 1));
+        let checksum = tail.trim_end().prefix_bytes(5);
+
+        var counts = [26]i64{};
+        for (b in name.bytes()) {
+            if (b != b'-') { counts[(b - b'a') as usize] += 1; }
+        }
+        // The five most common letters, ties broken alphabetically.
+        var expect = StringBuilder.new();
+        for (_ in 0..(5 as usize)) {
+            var best: usize = 0;
+            for (k in 0..(26 as usize)) {
+                if (counts[k] > counts[best]) { best = k; }
+            }
+            expect.push_char(('a' as u32 + best as u32) as char);
+            counts[best] = -1;
+        }
+        if (expect.finish() != checksum) { continue; }
+        total += sector;
+
+        var plain = StringBuilder.new();
+        for (b in name.bytes()) {
+            if (b == b'-') {
+                plain.push_char(' ');
+            } else {
+                let k = ((b - b'a') as i64 + sector) % 26;
+                plain.push_char(('a' as u32 + k as u32) as char);
+            }
+        }
+        if (plain.finish().contains("northpole")) { north = sector; }
+    };
+    io.print("{}\n{}\n", total, north);
+}

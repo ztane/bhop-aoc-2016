@@ -1,0 +1,39 @@
+import "std/io";
+import "aoc";
+
+const N: usize = 200;
+
+pub fn main() {
+    let fav = aoc.int(aoc.input()) as u64;
+    var dist = aoc.filled[i64](N * N, -1);
+    var queue = Deque[usize].new();
+    dist[1 * N + 1] = 0;
+    queue.push_back(1 * N + 1);
+    var target: i64 = -1;
+    var within: u32 = 0;
+    while (queue.len() > 0) {
+        let cur = queue.pop_front() ?? break;
+        let d = dist[cur];
+        if (d <= 50) { within += 1; }
+        let cx = cur % N;
+        let cy = cur / N;
+        if (cx == 31 && cy == 39) { target = d; }
+        if (target >= 0 && d > 50) { break; }
+        let dxs = [_]{ 1, -1, 0, 0 };
+        let dys = [_]{ 0, 0, 1, -1 };
+        for (k in 0..(4 as usize)) {
+            let nx = cx as i64 + dxs[k];
+            let ny = cy as i64 + dys[k];
+            if (nx < 0 || ny < 0 || nx >= N as i64 || ny >= N as i64) { continue; }
+            let x = nx as u64;
+            let y = ny as u64;
+            if ((x * x + 3 * x + 2 * x * y + y + y * y + fav).count_ones() % 2 != 0) { continue; }
+            let next = ny as usize * N + nx as usize;
+            if (dist[next] < 0) {
+                dist[next] = d + 1;
+                queue.push_back(next);
+            }
+        }
+    }
+    io.print("{}\n{}\n", target, within);
+}

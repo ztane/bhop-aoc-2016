@@ -1,0 +1,63 @@
+import "std/io";
+import "std/fs";
+import "std/os";
+
+// The puzzle input: the file named by the first command-line argument.
+pub fn input() str {
+    let args = os.args() catch {
+        io.eprint("cannot read arguments\n");
+        os.exit(2);
+    };
+    if (args.len() < 2) {
+        io.eprint("usage: {} <input-file>\n", args[0]);
+        os.exit(2);
+    }
+    let text = fs.read_to_str(args[1]) catch {
+        io.eprint("cannot read {}\n", args[1]);
+        os.exit(2);
+    };
+    return text;
+}
+
+// A decimal integer, with optional sign; exits on bad input.
+pub fn int(s: str) i64 {
+    let v = parse_int[i64](s.trim().bytes(), 10) catch {
+        io.eprint("not an integer: {:?}\n", s);
+        os.exit(2);
+    };
+    return v;
+}
+
+// Every integer in `s`, in order; a '-' directly before digits is a sign.
+pub fn ints(s: str) List[i64] {
+    var out = List[i64].new();
+    var i: usize = 0;
+    let n = s.byte_len();
+    while (i < n) {
+        let c = s.bytes()[i];
+        if (c >= b'0' && c <= b'9') {
+            var neg = false;
+            if (i > 0 && s.bytes()[i - 1] == b'-') { neg = true; }
+            var v: i64 = 0;
+            while (i < n && s.bytes()[i] >= b'0' && s.bytes()[i] <= b'9') {
+                v = v * 10 + (s.bytes()[i] - b'0') as i64;
+                i += 1;
+            }
+            out.push(if (neg) -v else v);
+        } else {
+            i += 1;
+        }
+    }
+    return move out;
+}
+
+pub fn abs(x: i64) i64 {
+    return if (x < 0) -x else x;
+}
+
+// A list of `n` copies of `v`.
+pub fn filled[T: Plain](n: usize, v: T) List[T] {
+    var out = List[T].with_capacity(n);
+    for (_ in 0..n) { out.push(v); }
+    return move out;
+}

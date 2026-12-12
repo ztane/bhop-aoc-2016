@@ -1,0 +1,44 @@
+import "std/io";
+import "aoc";
+
+pub fn main() {
+    var tls: u32 = 0;
+    var ssl: u32 = 0;
+    aoc.input().trim().lines() do (line) {
+        let n = line.byte_len();
+        var abba_out = false;
+        var abba_in = false;
+        // ABA pairs (a, b) seen outside and inside brackets, as bit sets of a*26+b.
+        var outside = [676]bool{};
+        var inside = [676]bool{};
+        var depth: u32 = 0;
+        for (i in 0..n) {
+            let c = line.bytes()[i];
+            if (c == b'[') { depth += 1; continue; }
+            if (c == b']') { depth -= 1; continue; }
+            if (i + 2 < n) {
+                let b = line.bytes()[i + 1];
+                let a2 = line.bytes()[i + 2];
+                if (b != c && a2 == c && b >= b'a' && b <= b'z') {
+                    let key = (c - b'a') as usize * 26 + (b - b'a') as usize;
+                    if (depth == 0) { outside[key] = true; } else { inside[key] = true; }
+                }
+            }
+            if (i + 3 < n) {
+                let b = line.bytes()[i + 1];
+                if (b != c && b >= b'a' && b <= b'z' && line.bytes()[i + 2] == b && line.bytes()[i + 3] == c) {
+                    if (depth == 0) { abba_out = true; } else { abba_in = true; }
+                }
+            }
+        }
+        if (abba_out && !abba_in) { tls += 1; }
+        for (a in 0..(26 as usize)) {
+            var hit = false;
+            for (b in 0..(26 as usize)) {
+                if (outside[a * 26 + b] && inside[b * 26 + a]) { hit = true; }
+            }
+            if (hit) { ssl += 1; break; }
+        }
+    };
+    io.print("{}\n{}\n", tls, ssl);
+}

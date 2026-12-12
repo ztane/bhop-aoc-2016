@@ -1,0 +1,28 @@
+import "std/io";
+import "aoc";
+
+fn checksum(seed: str, size: usize) str {
+    var a = List[u8].new();
+    for (b in seed.bytes()) { a.push(b - b'0'); }
+    while (a.len() < size) {
+        let n = a.len();
+        a.push(0);
+        for (k in 0..n) { a.push(1 - a[n - 1 - k]); }
+    }
+    a.truncate(size);
+    while (a.len() % 2 == 0) {
+        let half = a.len() / 2;
+        for (k in 0..half) {
+            a[k] = if (a[2 * k] == a[2 * k + 1]) 1 else 0;
+        }
+        a.truncate(half);
+    }
+    var out = StringBuilder.new();
+    for (b in a) { out.push_char(if (b == 1) '1' else '0'); }
+    return out.finish();
+}
+
+pub fn main() {
+    let seed = aoc.input().trim();
+    io.print("{}\n{}\n", checksum(seed, 272), checksum(seed, 35651584));
+}

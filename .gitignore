@@ -1,0 +1,8 @@
+# Personal puzzle data: Advent of Code asks that inputs and puzzle text are not republished.
+/inputs/
+/puzzles/
+/answers-*.txt
+# Secret.
+/session_cookie.txt
+# Build output.
+/build/

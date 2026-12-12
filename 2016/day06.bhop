@@ -1,0 +1,25 @@
+import "std/io";
+import "aoc";
+
+pub fn main() {
+    var counts = List[[26]u32].new();
+    aoc.input().trim().lines() do (line) {
+        for (i, b in line.bytes()) {
+            while (counts.len() <= i) { counts.push([26]u32{}); }
+            counts[i][(b - b'a') as usize] += 1;
+        }
+    };
+    var most = StringBuilder.new();
+    var least = StringBuilder.new();
+    for (c in counts) {
+        var hi: usize = 0;
+        var lo: usize = 0;
+        for (k in 0..(26 as usize)) {
+            if (c[k] > c[hi]) { hi = k; }
+            if (c[k] != 0 && (c[lo] == 0 || c[k] < c[lo])) { lo = k; }
+        }
+        most.push_char(('a' as u32 + hi as u32) as char);
+        least.push_char(('a' as u32 + lo as u32) as char);
+    }
+    io.print("{}\n{}\n", most.finish(), least.finish());
+}

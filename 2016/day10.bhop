@@ -1,0 +1,43 @@
+import "std/io";
+import "aoc";
+
+// A destination: bots are 0..999, outputs 1000 + n.
+fn target(kind: str, n: str) usize {
+    return (if (kind == "output") 1000 else 0) + aoc.int(n) as usize;
+}
+
+pub fn main() {
+    var low_to = aoc.filled[usize](1000, 0);
+    var high_to = aoc.filled[usize](1000, 0);
+    var chips = List[List[i64]].new();
+    for (_ in 0..(2000 as usize)) { chips.push(List[i64].new()); }
+    aoc.input().trim().lines() do (line) {
+        let f = line.fields_list();
+        if (f[0] == "value") {
+            chips[aoc.int(f[5]) as usize].push(aoc.int(f[1]));
+        } else {
+            let b = aoc.int(f[1]) as usize;
+            low_to[b] = target(f[5], f[6]);
+            high_to[b] = target(f[10], f[11]);
+        }
+    };
+    var who: i64 = -1;
+    var moved = true;
+    while (moved) {
+        moved = false;
+        for (b in 0..(1000 as usize)) {
+            if (chips[b].len() != 2) { continue; }
+            let x = chips[b][0];
+            let y = chips[b][1];
+            let lo = if (x < y) x else y;
+            let hi = if (x < y) y else x;
+            if (lo == 17 && hi == 61) { who = b as i64; }
+            chips[b].clear();
+            chips[low_to[b]].push(lo);
+            chips[high_to[b]].push(hi);
+            moved = true;
+        }
+    }
+    let product = chips[1000][0] * chips[1001][0] * chips[1002][0];
+    io.print("{}\n{}\n", who, product);
+}

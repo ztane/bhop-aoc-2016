@@ -1,0 +1,41 @@
+import "std/io";
+import "aoc";
+
+// Each elf in turn takes from the next one.
+fn next_neighbour(n: usize) usize {
+    var ring = Deque[usize].new();
+    for (k in 1..(n + 1)) { ring.push_back(k); }
+    while (ring.len() > 1) {
+        let taker = ring.pop_front() ?? break;
+        _ = ring.pop_front();
+        ring.push_back(taker);
+    }
+    return ring.pop_front() ?? 0;
+}
+
+// Each elf in turn takes from the one across the circle. `left` holds the
+// first half, starting at the current elf; `right` the rest, starting
+// with the elf across.
+fn across(n: usize) usize {
+    var left = Deque[usize].new();
+    var right = Deque[usize].new();
+    for (k in 1..(n + 1)) {
+        if (k <= n / 2) { left.push_back(k); } else { right.push_back(k); }
+    }
+    while (left.len() + right.len() > 1) {
+        _ = right.pop_front();
+        let taker = left.pop_front() ?? break;
+        right.push_back(taker);
+        // Keep `right` the same size as `left` or one longer.
+        if (right.len() > left.len() + 1) {
+            let moved = right.pop_front() ?? break;
+            left.push_back(moved);
+        }
+    }
+    return (right.pop_front() ?? left.pop_front()) ?? 0;
+}
+
+pub fn main() {
+    let n = aoc.int(aoc.input()) as usize;
+    io.print("{}\n{}\n", next_neighbour(n), across(n));
+}

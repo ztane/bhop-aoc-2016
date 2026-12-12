@@ -1,0 +1,100 @@
+import "std/io";
+import "std/sort";
+import "aoc";
+
+// Items: generator of element i at index 2i, its microchip at 2i + 1;
+// each holds its floor 0..3. A state packs the elevator floor and the
+// (generator, chip) floor pairs, sorted, since pairs are interchangeable.
+struct State { pos: [16]u8; n: usize; elev: u8; }
+
+fn encode(s: State) u64 {
+    var pairs = [8]u8{};
+    for (i in 0..s.n) { pairs[i] = s.pos[2 * i] * 4 + s.pos[2 * i + 1]; }
+    sort.sort(mut pairs[0..s.n]);
+    var key = s.elev as u64;
+    for (i in 0..s.n) { key = key * 16 + pairs[i] as u64; }
+    return key;
+}
+
+// No chip shares a floor with another element's generator unless its own is there.
+fn safe(s: State) bool {
+    for (i in 0..s.n) {
+        let chip = s.pos[2 * i + 1];
+        if (s.pos[2 * i] == chip) { continue; }
+        for (j in 0..s.n) {
+            if (s.pos[2 * j] == chip) { return false; }
+        }
+    }
+    return true;
+}
+
+fn done(s: State) bool {
+    for (i in 0..(2 * s.n)) {
+        if (s.pos[i] != 3) { return false; }
+    }
+    return true;
+}
+
+fn solve(start: State) i64 {
+    var seen = Set[u64].new();
+    var queue = Deque[(State, i64)].new();
+    _ = seen.insert(encode(start));
+    queue.push_back((start, 0));
+    while (queue.len() > 0) {
+        let (s, d) = queue.pop_front() ?? break;
+        if (done(s)) { return d; }
+        let m = 2 * s.n;
+        for (dir in [_]{ 1, -1 }) {
+            let to = s.elev as i64 + dir;
+            if (to < 0 || to > 3) { continue; }
+            for (i in 0..m) {
+                if (s.pos[i] != s.elev) { continue; }
+                // j == i moves one item; j > i moves two.
+                for (j in i..m) {
+                    if (s.pos[j] != s.elev) { continue; }
+                    var t = s;
+                    t.elev = to as u8;
+                    t.pos[i] = to as u8;
+                    t.pos[j] = to as u8;
+                    if (!safe(t)) { continue; }
+                    if (seen.insert(encode(t))) { queue.push_back((t, d + 1)); }
+                }
+            }
+        }
+    }
+    return -1;
+}
+
+pub fn main() {
+    var names = Map[str, usize].new();
+    var s = State{ pos = [16]u8{}, n = 0, elev = 0 };
+    var floor: u8 = 0;
+    aoc.input().trim().lines() do (line) {
+        let words = line.replace(",", " ").replace(".", " ").fields_list();
+        for (k in 1..words.len()) {
+            let w = words[k];
+            var item: i64 = -1;
+            var elem = words[k - 1];
+            if (w == "generator") {
+                item = 0;
+            } else if (w == "microchip") {
+                item = 1;
+                elem = (elem.cut("-") ?? (elem, "")).0;
+            }
+            if (item < 0) { continue; }
+            if (!names.contains(elem)) {
+                _ = names.insert(elem, s.n);
+                s.n += 1;
+            }
+            var idx: usize = 0;
+            names.with(elem) do (v) { idx = v; };
+            s.pos[2 * idx + item as usize] = floor;
+        }
+        floor += 1;
+    };
+    let p1 = solve(s);
+    var s2 = s;
+    s2.n += 2;
+    let p2 = solve(s2);
+    io.print("{}\n{}\n", p1, p2);
+}

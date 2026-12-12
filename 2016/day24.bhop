@@ -1,0 +1,63 @@
+import "std/io";
+import "aoc";
+
+pub fn main() {
+    let rows = aoc.input().trim().lines_list();
+    let h = rows.len();
+    let w = rows[0].byte_len();
+    // Where each digit is.
+    var spots = List[usize].new();
+    for (y in 0..h) {
+        for (x in 0..w) {
+            let c = rows[y].bytes()[x];
+            if (c >= b'0' && c <= b'9') {
+                let d = (c - b'0') as usize;
+                while (spots.len() <= d) { spots.push(0); }
+                spots[d] = y * w + x;
+            }
+        }
+    }
+    let n = spots.len();
+    // Distances between digits, by a breadth-first search from each.
+    var between = aoc.filled[i64](n * n, 0);
+    for (i in 0..n) {
+        var dist = aoc.filled[i64](w * h, -1);
+        var queue = Deque[usize].new();
+        dist[spots[i]] = 0;
+        queue.push_back(spots[i]);
+        while (queue.len() > 0) {
+            let p = queue.pop_front() ?? break;
+            for (q in [_]{ p - 1, p + 1, p - w, p + w }) {
+                if (rows[q / w].bytes()[q % w] == b'#' || dist[q] >= 0) { continue; }
+                dist[q] = dist[p] + 1;
+                queue.push_back(q);
+            }
+        }
+        for (j in 0..n) { between[i * n + j] = dist[spots[j]]; }
+    }
+    // Shortest walks over subsets: best[mask * n + last], starting at 0.
+    let full = (1 as usize) << n;
+    let big: i64 = 1 << 40;
+    var best = aoc.filled[i64](full * n, big);
+    best[1 * n + 0] = 0;
+    for (mask in 1..full) {
+        for (last in 0..n) {
+            let cur = best[mask * n + last];
+            if (cur == big) { continue; }
+            for (next in 0..n) {
+                if ((mask >> next) & 1 != 0) { continue; }
+                let m2 = mask | ((1 as usize) << next);
+                let c = cur + between[last * n + next];
+                if (c < best[m2 * n + next]) { best[m2 * n + next] = c; }
+            }
+        }
+    }
+    var open = big;
+    var closed = big;
+    for (last in 0..n) {
+        let c = best[(full - 1) * n + last];
+        if (c < open) { open = c; }
+        if (c + between[last * n] < closed) { closed = c + between[last * n]; }
+    }
+    io.print("{}\n{}\n", open, closed);
+}

@@ -1,0 +1,36 @@
+import "std/io";
+import "std/fmt";
+import "aoc";
+
+struct Node { x: i64; y: i64; path: str; }
+
+pub fn main() {
+    let code = aoc.input().trim();
+    var queue = Deque[Node].new();
+    queue.push_back(Node{ x = 0, y = 0, path = "" });
+    var shortest: ?str = null;
+    var longest: usize = 0;
+    let dirs = "UDLR";
+    let dxs = [_]{ 0, 0, -1, 1 };
+    let dys = [_]{ -1, 1, 0, 0 };
+    while (queue.len() > 0) {
+        let node = queue.pop_front() ?? break;
+        if (node.x == 3 && node.y == 3) {
+            if (shortest == null) { shortest = node.path; }
+            longest = node.path.byte_len();
+            continue;
+        }
+        let d = aoc.md5(fmt.str("{}{}", code, node.path).bytes());
+        for (k in 0..(4 as usize)) {
+            if (aoc.nibble(d, k) <= 10) { continue; }
+            let nx = node.x + dxs[k];
+            let ny = node.y + dys[k];
+            if (nx < 0 || ny < 0 || nx > 3 || ny > 3) { continue; }
+            var p = StringBuilder.new();
+            p.push(node.path);
+            p.push_byte_range(dirs, k, k + 1);
+            queue.push_back(Node{ x = nx, y = ny, path = p.finish() });
+        }
+    }
+    io.print("{}\n{}\n", shortest ?? "none", longest);
+}

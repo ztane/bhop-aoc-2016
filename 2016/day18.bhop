@@ -1,0 +1,25 @@
+import "std/io";
+import "aoc";
+
+fn safe_tiles(first: str, rows: usize) u64 {
+    let w = first.byte_len();
+    var row = List[bool].new();
+    for (b in first.bytes()) { row.push(b == b'^'); }
+    var next = aoc.filled[bool](w, false);
+    var safe: u64 = 0;
+    for (_ in 0..rows) {
+        for (k in 0..w) {
+            if (!row[k]) { safe += 1; }
+            let left = k > 0 && row[k - 1];
+            let right = k + 1 < w && row[k + 1];
+            next[k] = left != right;
+        }
+        swap(mut row, mut next);
+    }
+    return safe;
+}
+
+pub fn main() {
+    let first = aoc.input().trim();
+    io.print("{}\n{}\n", safe_tiles(first, 40), safe_tiles(first, 400000));
+}

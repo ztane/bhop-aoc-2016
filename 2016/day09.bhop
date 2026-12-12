@@ -1,0 +1,33 @@
+import "std/io";
+import "aoc";
+
+// The decompressed length of s[lo..hi]; `deep` expands markers inside repeats.
+fn decoded_len(s: []u8, lo: usize, hi: usize, deep: bool) u64 {
+    var total: u64 = 0;
+    var i = lo;
+    while (i < hi) {
+        let c = s[i];
+        if (c == b'(') {
+            var j = i + 1;
+            var len: usize = 0;
+            while (s[j] != b'x') { len = len * 10 + (s[j] - b'0') as usize; j += 1; }
+            j += 1;
+            var times: u64 = 0;
+            while (s[j] != b')') { times = times * 10 + (s[j] - b'0') as u64; j += 1; }
+            j += 1;
+            let inner = if (deep) decoded_len(s, j, j + len, true) else len as u64;
+            total += inner * times;
+            i = j + len;
+        } else {
+            if (c > b' ') { total += 1; }
+            i += 1;
+        }
+    }
+    return total;
+}
+
+pub fn main() {
+    let s = aoc.input().trim();
+    io.print("{}\n{}\n", decoded_len(s.bytes(), 0, s.byte_len(), false),
+        decoded_len(s.bytes(), 0, s.byte_len(), true));
+}

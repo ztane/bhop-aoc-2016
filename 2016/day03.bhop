@@ -1,0 +1,25 @@
+import "std/io";
+import "aoc";
+
+fn triangle(a: i64, b: i64, c: i64) bool {
+    return a + b > c && a + c > b && b + c > a;
+}
+
+pub fn main() {
+    let v = aoc.ints(aoc.input());
+    var rows: u32 = 0;
+    var cols: u32 = 0;
+    var i: usize = 0;
+    while (i + 3 <= v.len()) {
+        if (triangle(v[i], v[i + 1], v[i + 2])) { rows += 1; }
+        i += 3;
+    }
+    i = 0;
+    while (i + 9 <= v.len()) {
+        for (c in 0..(3 as usize)) {
+            if (triangle(v[i + c], v[i + 3 + c], v[i + 6 + c])) { cols += 1; }
+        }
+        i += 9;
+    }
+    io.print("{}\n{}\n", rows, cols);
+}
