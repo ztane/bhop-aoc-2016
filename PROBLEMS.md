@@ -22,7 +22,7 @@ deliberate design choices and weren't filed.
 | 12 | 13 | docs | `count_ones`, `rotate_left` and the other integer methods are in spec 3.2 but `bhopc info u64` and `bhopc info --search popcount` don't show them. | Found them by grepping `spec/`. | bhop-lang/bhop#2 |
 | 14 | — | bug | `pkg/oauth` doesn't compile on Linux: `crypto-linux.c` uses `mode_t` without a POSIX feature-test macro, so Railgun doesn't build either. Found while writing `pkg/digest`. | — | PR bhop-lang/bhop#9 |
 | 15 | — | bug | `bhopc fmt` writes `"abc" .bytes()` and `~b[i]& c`, and drops continuation-line indentation. | Restructured the lines in `pkg/digest`. | bhop-lang/bhop#11 |
-| 16 | — | friction | A leading `0` isn't octal (`0777` is 777; octal is `0o777`), and it compiles silently, so a constant copied from C changes value. Hex `0x`, octal `0o`, binary `0b` and `_` separators are all supported. | — | — |
+| 16 | — | friction | A leading `0` isn't octal (`0777` is 777; octal is `0o777`), and it compiles silently, so a constant copied from C changes value. Hex `0x`, octal `0o`, binary `0b` and `_` separators are all supported. | — | PR bhop-lang/bhop#12 (`0777` becomes `error[leading-zero]`) |
 | 13 | 14, 17 | friction | `fmt.str` (used throughout the cheatsheet) needs `import "std/fmt"`; without it the error is a bare `undefined-name: fmt is not declared`, with no hint to import the module. | Added the import. | bhop-lang/bhop#8 |
 
 ## What worked well
